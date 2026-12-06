@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7f9fe">
+    <meta name="description" content="Desk Mirrro is a free, open-source local network screen mirroring prototype for sharing a Mac display with a Windows PC using WebRTC.">
+    <meta name="keywords" content="free screen mirroring, open source screen mirroring, Mac to Windows screen sharing, WebRTC, local network display, Desk Mirrro">
+    <title>Desk Mirrro — Free Open-Source Screen Mirroring</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <div id="homeView" class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Desk Mirrro home">
+          <span class="brand-mark" aria-hidden="true"><i></i><b></b></span>
+          <span><strong>Desk Mirrro</strong><small>SCREEN MIRRORING</small></span>
+        </a>
+        <div class="topbar-right">
+          <span class="local-pill"><span class="pulse"></span> This Mac · Local</span>
+          <button class="icon-button" id="helpButton" aria-label="Show help" title="How it works">?</button>
+        </div>
+      </header>
+
+      <main class="home-main">
+        <section class="intro">
+          <div class="eyebrow">WIRELESS CONNECTION</div>
+          <h1>Choose a method</h1>
+        <p>Send your Mac screen to your Dell over the same Wi-Fi or Ethernet network.</p>
+        </section>
+
+        <section class="connection-grid" aria-label="Connection methods">
+          <article class="connection-card wireless-card">
+            <div class="card-topline"><span class="connection-icon wifi-icon">⌁</span><span class="badge">SAME WI‑FI</span></div>
+            <div class="card-copy">
+              <h2>Wireless connection</h2>
+              <p>Open the receiver page on your Dell, then enter its short code on your Mac. Video streams directly between the two devices.</p>
+            </div>
+            <div class="card-actions">
+              <button class="button button-primary" id="receiverButton"><span class="button-symbol">▣</span> Open receiver display</button>
+              <button class="button button-secondary" id="senderButton"><span class="button-symbol">↗</span> Mirror this screen</button>
+            </div>
+            <div class="card-foot"><span class="tiny-dot"></span><span>Local peer-to-peer stream · no cloud relay · no session timer</span></div>
+          </article>
+
+          <article class="connection-card usb-card">
+            <div class="card-topline"><span class="connection-icon usb-icon">⌁</span><span class="badge badge-muted">ANDROID</span></div>
+            <div class="card-copy">
+              <h2>Set up your Dell</h2>
+              <p>Both computers must be on the same trusted Wi-Fi or Ethernet network. Open this address on the Dell in Edge or Chrome.</p>
+            </div>
+            <div class="lan-address-row"><a id="lanAddress" href="#" hidden>Finding this Mac…</a><button class="text-button" id="copyAddressButton" disabled>Copy address</button></div>
+            <div class="usb-steps">
+              <div><span>01</span><p>Open the address above on your Dell.</p></div>
+              <div><span>02</span><p>Click Open receiver display there and note its code.</p></div>
+              <div><span>03</span><p>On this Mac, click Mirror this screen and enter that code.</p></div>
+            </div>
+            <div class="card-foot"><span class="tiny-dot dot-gray"></span><span>macOS may ask to allow Desk Mirrro on the local network</span></div>
+          </article>
+        </section>
+
+        <section class="session-bar" id="sessionBar" hidden>
+          <div class="session-mark">⌁</div>
+          <div class="session-details"><strong>Receiver ready</strong><span>Enter this code in the sender tab</span></div>
+          <code id="homeRoomCode">———</code>
+          <button class="text-button" id="copyCodeButton">Copy code</button>
+        </section>
+
+        <div class="help-panel" id="helpPanel" hidden>
+          <strong>How Mac-to-Dell mirroring works</strong>
+          <p>Open the receiver page on the Dell using the address shown above. The room code pairs the two devices. On the Mac, choose a screen in the macOS capture prompt. Desk Mirrro relays connection setup locally; screen video flows directly over your network. This mirrors the Mac display; it does not create a separate extended macOS desktop.</p>
+        </div>
+      </main>
+      <footer class="app-footer"><span>Desk Mirrro</span><span>Local WebRTC screen mirror</span><span>No cloud service or time limit</span></footer>
+    </div>
+
+    <main id="receiverView" class="receiver-shell" hidden>
+      <header class="receiver-topbar">
+        <a class="brand" href="/" aria-label="Desk Mirrro home">
+          <span class="brand-mark" aria-hidden="true"><i></i><b></b></span>
+          <span><strong>Desk Mirrro</strong><small>RECEIVER DISPLAY</small></span>
+        </a>
+        <span class="receiver-status" id="receiverStatus"><span class="pulse"></span> Waiting for sender</span>
+      </header>
+      <section class="receiver-stage" id="receiverStage">
+        <video id="remoteVideo" autoplay playsinline></video>
+        <div class="waiting-card" id="waitingCard">
+          <div class="receiver-glyph"><span></span><span></span></div>
+          <div class="eyebrow">LOCALCAST CODE</div>
+          <h1 id="receiverCode">———</h1>
+          <p>Enter this code in Desk Mirrro on your Mac to mirror its screen here.</p>
+          <div class="waiting-indicator"><i></i><span>Ready to connect</span></div>
+        </div>
+        <div class="video-tools" id="videoTools" hidden>
+          <span><i class="tiny-dot"></i> Live screen</span>
+          <button class="icon-button" id="fullscreenButton" aria-label="Enter full screen" title="Full screen">⛶</button>
+        </div>
+      </section>
+      <footer class="receiver-footer">
+        <div><span class="tiny-dot"></span><span>Encrypted WebRTC stream</span></div>
+        <span id="receiverResolution">No screen shared</span>
+        <button class="text-button" id="closeReceiverButton">Close display</button>
+      </footer>
+    </main>
+
+    <section id="senderView" class="sender-shell" hidden>
+      <header class="receiver-topbar">
+        <a class="brand" href="/" aria-label="Desk Mirrro home">
+          <span class="brand-mark" aria-hidden="true"><i></i><b></b></span>
+          <span><strong>Desk Mirrro</strong><small>SENDER</small></span>
+        </a>
+        <span class="receiver-status" id="senderStatus"><span class="pulse"></span> Not sharing</span>
+      </header>
+      <main class="sender-main">
+        <section class="sender-copy">
+          <div class="eyebrow">WIRELESS · THIS MAC</div>
+          <h1>Mirror Mac screen</h1>
+          <p>Enter the LocalCast code shown on the receiver, then choose what to share.</p>
+        </section>
+        <section class="sender-panel">
+          <label for="roomInput">LOCALCAST CODE</label>
+          <div class="code-entry"><input id="roomInput" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="e.g. 482 195"><span class="entry-lock">⌁</span></div>
+          <button class="button button-primary share-button" id="shareButton"><span>▣</span> Start screen sharing</button>
+          <p class="permission-note"><span>ⓘ</span> Your browser asks you to select a window or screen. Nothing is shared until you choose one.</p>
+          <div class="sender-preview" id="senderPreview" hidden>
+            <video id="localVideo" autoplay muted playsinline></video>
+            <div class="preview-label"><i class="tiny-dot"></i> Sharing preview</div>
+          </div>
+          <button class="button button-stop" id="stopButton" hidden>Stop sharing</button>
+          <p class="inline-error" id="senderError" role="status" hidden></p>
+        </section>
+        <button class="back-link" id="backButton">← Back to connection methods</button>
+      </main>
+      <footer class="app-footer"><span>Desk Mirrro</span><span>Direct Mac-to-Windows WebRTC stream</span><span>No cloud service or time limit</span></footer>
+    </section>
+    <script src="/app.js" defer></script>
+  </body>
+</html>
